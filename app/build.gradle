@@ -1,7 +1,8 @@
 apply plugin: 'com.android.application'
 
 android {
-    ndkVersion "29.0.14206865"
+    // -PnovaNdk=<version> para compilar con otro NDK instalado (p. ej. en el PC)
+    ndkVersion project.findProperty("novaNdk") ?: "29.0.14206865"
 
     compileSdk 37
 
@@ -16,6 +17,10 @@ android {
 
         // Generate native debug symbols to allow Google Play to symbolicate our native crashes
         ndk.debugSymbolLevel = 'FULL'
+
+        // Compilacion para Google Play (-PplayStore): sin textos que manden a comprar fuera de la app
+        // (politica de pagos de Google Play). El APK del sitio sigue igual.
+        buildConfigField "boolean", "PLAY_STORE", project.hasProperty("playStore") ? "true" : "false"
     }
 
     flavorDimensions.add("root")
@@ -91,6 +96,16 @@ android {
                 keyPassword "android"
             }
         }
+        // clave de subida de Google Play: el AAB de lanzamiento se firma con ella (secretos NOVAPLAY_UPLOAD_* en el build).
+        // Google vuelve a firmar la app con su propia clave (Firma de apps de Play).
+        novaUpload {
+            if (System.getenv("NOVA_UPLOAD_KEYSTORE")) {
+                storeFile file(System.getenv("NOVA_UPLOAD_KEYSTORE"))
+                storePassword System.getenv("NOVA_UPLOAD_STORE_PASSWORD")
+                keyAlias System.getenv("NOVA_UPLOAD_KEY_ALIAS")
+                keyPassword System.getenv("NOVA_UPLOAD_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -136,6 +151,9 @@ android {
             // Nova Play ya tiene su propio applicationId (co.novawebcolombia.novaplay), como pide el autor de Moonlight
             resValue "string", "app_label", "Nova Play"
             resValue "string", "app_label_root", "Nova Play (Root)"
+            if (System.getenv("NOVA_UPLOAD_KEYSTORE")) {
+                signingConfig signingConfigs.novaUpload
+            }
 
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

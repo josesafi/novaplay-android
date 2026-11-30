@@ -54,6 +54,14 @@ import java.util.List;
  * «Mis consolas» abre la lista de equipos (PcView). Toda la interfaz se arma en codigo, con los colores de la marca.
  */
 public class NovaHome extends Activity {
+    // En la version de Google Play no se indica donde comprar (politica de pagos de Google Play).
+    private static final String NO_TIME_DETAIL = BuildConfig.PLAY_STORE
+            ? "Tu cuenta no tiene tiempo de juego disponible en este momento."
+            : "Recarga tu saldo o compra un paquete en novawebcolombia.com.";
+    private static final String NO_TIME_MSG = BuildConfig.PLAY_STORE
+            ? "Tu cuenta no tiene tiempo de juego disponible en este momento."
+            : "Necesitas tiempo de juego: recarga tu saldo o compra un paquete en novawebcolombia.com.";
+
     private static final int NIGHT = Color.parseColor("#06070F");
     private static final int INK = Color.parseColor("#0D1022");
     private static final int CARD = Color.parseColor("#121530");
@@ -845,7 +853,7 @@ public class NovaHome extends Activity {
             card.addView(state, lpState);
 
             if (!canStart) {
-                TextView w = text("Necesitas tiempo de juego: recarga tu saldo o compra un paquete en novawebcolombia.com.", 13, WARN, false);
+                TextView w = text(NO_TIME_MSG, 13, WARN, false);
                 w.setGravity(Gravity.CENTER);
                 card.addView(w, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 10));
             }
@@ -1030,7 +1038,7 @@ public class NovaHome extends Activity {
             TextView sl = text("● " + st, 13, online ? OK : asleep || starting ? ELECTRIC : MIST, false);
             homeBox.addView(sl, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 4));
             if (!play.optBoolean("canStart")) {
-                homeBox.addView(text("Necesitas tiempo de juego: recarga tu saldo o compra un paquete en novawebcolombia.com.", 13, WARN, false),
+                homeBox.addView(text(NO_TIME_MSG, 13, WARN, false),
                         lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 8));
             }
         }
@@ -1174,7 +1182,7 @@ public class NovaHome extends Activity {
         if (launching) return;
         if (play != null && !play.optBoolean("canStart")) {
             lastItem = null;
-            showOverlay("Necesitas tiempo de juego", "Recarga tu saldo o compra un paquete en novawebcolombia.com.", false);
+            showOverlay("Necesitas tiempo de juego", NO_TIME_DETAIL, false);
             overlayActions(false);
             return;
         }

@@ -58,3 +58,32 @@ jobs:
           name: NovaPlay-android-${{ env.NOVA_VERSION }}
           path: app/build/outputs/apk/nonRoot/debug/*.apk
           if-no-files-found: error
+
+      # Google Play: AAB de lanzamiento firmado con la clave de subida (solo si estan los secretos NOVAPLAY_UPLOAD_*)
+      - name: Clave de subida de Google Play
+        id: upload_key
+        env:
+          UPLOAD_B64: ${{ secrets.NOVAPLAY_UPLOAD_KEYSTORE }}
+        run: |
+          if [ -z "$UPLOAD_B64" ]; then echo "Sin clave de subida: no se compila el AAB"; echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "$UPLOAD_B64" | base64 -d > "$RUNNER_TEMP/novaplay-upload.jks"
+          echo "NOVA_UPLOAD_KEYSTORE=$RUNNER_TEMP/novaplay-upload.jks" >> "$GITHUB_ENV"
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - name: Compilar AAB para Google Play
+        if: steps.upload_key.outputs.ok == 'true'
+        env:
+          NOVA_UPLOAD_STORE_PASSWORD: ${{ secrets.NOVAPLAY_UPLOAD_STORE_PASSWORD }}
+          NOVA_UPLOAD_KEY_PASSWORD: ${{ secrets.NOVAPLAY_UPLOAD_STORE_PASSWORD }}
+          NOVA_UPLOAD_KEY_ALIAS: novaplay-upload
+        run: |
+          ./gradlew --no-daemon -PplayStore bundleNonRootRelease
+          ls -la app/build/outputs/bundle/nonRootRelease/
+
+      - name: Subir AAB
+        if: steps.upload_key.outputs.ok == 'true'
+        uses: actions/upload-artifact@v6
+        with:
+          name: NovaPlay-googleplay-${{ env.NOVA_VERSION }}
+          path: app/build/outputs/bundle/nonRootRelease/*.aab
+          if-no-files-found: error
