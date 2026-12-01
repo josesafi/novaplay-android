@@ -9,7 +9,8 @@ android {
     namespace 'com.limelight'
 
     defaultConfig {
-        minSdk 21
+        // Google Play (proteccion automatica de Play) exige minSdk 24 o mas; el APK del sitio sigue en 21
+        minSdk project.hasProperty("playStore") ? 24 : 21
         targetSdk 36
 
         versionName "1.0"
